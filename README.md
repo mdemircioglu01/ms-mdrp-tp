@@ -4,7 +4,7 @@
 
 Replication code and computational experiments for the paper:
 
-> Mert [LastName] (2026). *Multi-Stakeholder Meal Delivery Routing
+> Mert Demircioğlu (2026). *Multi-Stakeholder Meal Delivery Routing
 > with Tiered Priority: A Hybrid Lexicographic Formulation and
 > Lex-Aware ALNS.* Manuscript submitted to [Journal Name].
 
