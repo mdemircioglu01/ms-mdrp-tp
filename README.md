@@ -2,178 +2,186 @@
 
 **Multi-Stakeholder Meal Delivery Routing Problem with Tiered Priority**
 
-Replication code and computational experiments for the paper:
+Replication code for the paper:
 
-> Mert Demircioğlu (2026). *Multi-Stakeholder Meal Delivery Routing
-> with Tiered Priority: A Hybrid Lexicographic Formulation and
-> Lex-Aware ALNS.* Manuscript submitted to [Journal Name].
+> Demircioğlu, M. (2026). Multi-Stakeholder Meal Delivery Routing with Tiered
+> Priority: A Hybrid Lexicographic Formulation and Lex-Aware ALNS.
 
-This repository contains a Python implementation of MS-MDRP-TP, a
-dynamic meal delivery routing problem with three customer service
-tiers (Express / Premium / Normal). The framework includes:
+A dynamic vehicle routing problem in which orders arrive stochastically and are
+dispatched through a rolling-horizon policy to a fleet of couriers under tiered
+service-level agreements (Express, Premium, Normal), with strict
+non-substitutable delay obligations between tiers.
 
-- A hybrid three-level lexicographic MILP formulation (Gurobi)
-- A lex-aware Adaptive Large Neighbourhood Search (ALNS)
-  metaheuristic with a level-aware acceptance criterion
-- A rolling-horizon policy for online dispatch under Poisson order
-  arrivals
-- Eight reproducibility scripts that regenerate every table and
-  figure in the paper
+This repository contains the Python implementation of:
+
+- A hybrid three-level lexicographic MILP formulation (`milp_lex.py`)
+- A classical ε-constraint MILP baseline (`milp_epsilon.py`)
+- A lex-aware Adaptive Large Neighbourhood Search metaheuristic (`alns_lex.py`)
+- A loader for the public Grubhub MDRP library (`instance_grubhub.py`)
+- Reproducibility scripts for every paper table
+
+
+## Requirements
+
+- Python 3.9+
+- `numpy`, `scipy`, `pandas`
+- `pulp` (MILP modelling)
+- **Gurobi 11+** with a valid licence (academic licences work)
+  — used for all MILP experiments (sections 5.2, 5.4, 5.5)
+- Optional: `matplotlib` for figure regeneration
+
+Install:
+
+```
+pip install numpy scipy pandas pulp matplotlib
+```
+
+Gurobi must be installed and licensed separately; see https://www.gurobi.com.
+
 
 ## Repository Layout
 
 ```
-.
-├── ms_mdrp_tp/                    Core Python package
-│   ├── __init__.py
-│   ├── instance.py                Synthetic instance generation, SCENARIOS dict
-│   ├── solution.py                Solution data structure, arrival-time computation
-│   ├── objective.py               Weighted-sum objective
-│   ├── objective_lex.py           Hybrid lex objective
-│   ├── initial.py                 Greedy initial solution
-│   ├── initial_lex.py             Lex-aware initial solution
-│   ├── alns.py                    Standard ALNS (weighted-sum)
-│   ├── alns_lex.py                Lex-aware ALNS (level-aware acceptance)
-│   ├── milp.py                    Weighted-sum MILP (Gurobi)
-│   ├── milp_lex.py                3-stage hybrid lex MILP (Gurobi)
-│   ├── benchmarks.py              B1 Greedy, B3 Priority-only baselines
-│   ├── metrics.py                 Z1e, Z1p, Z1n, Z2, Z3 computations
-│   └── operators/
-│       ├── destroy.py             D1-D5 destroy operators
-│       └── repair.py              R1-R3 repair operators
-│
-├── run_paper_main_v2.py           Section 5.2 main comparison
-├── run_scenario_ablation.py       Section 5.3 (S1/S2/S3 × D1/D2/D3)
-├── run_epsilon_ablation.py        Section 5.4 ε tolerance sensitivity
-├── run_wilcoxon_hlex_vs_wsum.py   Section 5.5 paired Wilcoxon analysis
-├── run_me5.py                     Section 5.6 dynamic stress test (Poisson)
-├── run_me7_penalty_sensitivity.py Section 5.1.3 π^h ±50% sensitivity
-├── run_me8_large_scale.py         Section 5.7 large-scale scalability
-├── smoke_test_optimized.py        Optional verification script
-├── test_hybrid_lex.py             Correctness tests
-├── test_lex_milp.py               MILP solver tests
-└── README.md                      This file
+ms_mdrp_tp/                       core package
+├── instance.py                   synthetic instance generator + S1/S2/S3 scenarios
+├── instance_grubhub.py           loader for the public Grubhub MDRP library
+├── solution.py                   solution data structure
+├── objective.py                  weighted-sum objective
+├── objective_lex.py              hybrid lex objective (LexObjective, level-aware compare)
+├── initial.py                    greedy initial construction
+├── initial_lex.py                tier-aware greedy construction
+├── alns.py                       standard ALNS (weighted-sum baseline)
+├── alns_lex.py                   lex-aware ALNS (level-aware acceptance)
+├── milp.py                       weighted-sum MILP
+├── milp_lex.py                   hybrid lex 3-stage MILP
+├── milp_epsilon.py               ε-constraint MILP baseline (Section 5.5)
+├── benchmarks.py                 B1 greedy / B3 priority-only baselines
+├── metrics.py                    Z1e, Z1p, Z1n, Z2, Z3, L3 computations
+└── operators/
+    ├── destroy.py                D1-D5 destroy operators
+    └── repair.py                 R1-R3 repair operators
+
+Reproducibility scripts (top-level):
+run_paper_main_v2.py              Table 6  — main HLex vs WSum comparison
+run_scenario_ablation.py          Tables 8, 9 — S1/S2/S3 sensitivity
+run_epsilon_ablation.py           Table 10 — ε tolerance sensitivity
+run_wilcoxon_hlex_vs_wsum.py      Table 12 — Wilcoxon paired analysis
+run_me5.py                        Table 13 — dynamic stress test
+run_me7_penalty_sensitivity.py    Table 5 — penalty-weight sensitivity
+run_me8_large_scale.py            Table 14 — D6–D7 large-scale scalability
+run_me9_epsilon_benchmark.py      Table 11 — ε-constraint Pareto frontier
+run_me10_grubhub_benchmark.py     Table 15 — real-instance validation on Grubhub
+test_hybrid_lex.py                correctness test for hybrid lex MILP
+test_lex_milp.py                  MILP solver smoke test
+diagnose_grubhub.py               diagnostic for Grubhub instance folders
 ```
 
-## Requirements
-
-- **Python 3.10+** (tested on 3.11, 3.12)
-- **Gurobi 11+** with a valid licence (academic WLS licence
-  recommended; the package uses `gurobipy`)
-- **NumPy**, **SciPy** (for Wilcoxon and statistics)
-- **PuLP** (only required if running the alternative CBC backend
-  for the MILP — Gurobi is the primary solver)
-
-Install:
-
-```bash
-pip install numpy scipy gurobipy pulp
-```
-
-For Gurobi licence setup, see <https://www.gurobi.com/academia/academic-program-and-licenses/>.
 
 ## Quick Start
 
-```bash
-# Clone
-git clone https://github.com/[user]/ms-mdrp-tp.git
-cd ms-mdrp-tp
+```python
+from ms_mdrp_tp.instance import generate_instance, SCENARIOS
+from ms_mdrp_tp.alns_lex import run_alns_lex, ALNSLexParams
+from ms_mdrp_tp.objective_lex import compute_lex_objective
 
-# Verify the toolchain (Gurobi + Python + package imports)
-python -c "from ms_mdrp_tp.alns_lex import run_alns_lex; print('OK')"
-python -c "import gurobipy; m = gurobipy.Model(); print('Gurobi OK')"
+# Generate a synthetic instance
+inst = generate_instance(
+    n_orders=20, n_couriers=3, n_restaurants=5,
+    tier_ratios=SCENARIOS["S2"], seed=42,
+)
 
-# Run the correctness tests
-python test_hybrid_lex.py
-python test_lex_milp.py
-
-# Reproduce one paper table (smallest, ~5 minutes)
-python run_me7_penalty_sensitivity.py
+# Run the lex-aware ALNS
+params = ALNSLexParams(
+    seed=42, n_iter=500,
+    beta=0.5, gamma=0.3, delta=0.1,
+    eps_e=0.0, eps_p=0.0,
+)
+sol, _ = run_alns_lex(inst, params=params)
+obj = compute_lex_objective(sol, inst)
+print(f"Z1e={obj.z1e:.3f}  Z1p={obj.z1p:.3f}  L3={obj.l3:.3f}")
 ```
 
-## Reproducing Paper Tables
 
-Each `run_*.py` script reproduces a specific table or figure in the
-paper. Output goes to the console; redirect to a file with
-`> results.txt` for archival.
+## Reproducing the Paper Tables
 
-| Script | Reproduces | Approximate runtime |
+Each script regenerates the data for one or more tables. Total runtime is
+roughly **8-12 hours** on a single core; some scripts can be parallelised
+by hand (different seeds, different scenarios).
+
+| Script | Reproduces | Approx. runtime |
 |---|---|---|
-| `run_paper_main_v2.py` | Tables 6, 7 (main MILP+ALNS comparison) | 2–3 hours |
-| `run_scenario_ablation.py` | Tables 8, 9 (S1/S2/S3 scenarios) | 4–6 hours |
-| `run_epsilon_ablation.py` | Table 10 (ε tolerance sensitivity) | 1–2 hours |
-| `run_wilcoxon_hlex_vs_wsum.py` | Table 11 (20-seed Wilcoxon analysis) | 6–8 hours |
-| `run_me5.py` | Table 12 (dynamic stress test, ME5) | 5–7 minutes |
-| `run_me7_penalty_sensitivity.py` | Table 5 (π^h ±50% sensitivity) | 5–10 minutes |
-| `run_me8_large_scale.py` | Table 13 (large-scale D6–D7) | 7+ hours; D8 onwards is computationally infeasible without further engineering — see Section 5.7 |
+| `run_paper_main_v2.py` | Table 6 (main comparison) | ~1 h |
+| `run_scenario_ablation.py` | Tables 8, 9 | ~1.5 h |
+| `run_epsilon_ablation.py` | Table 10 | ~30 min |
+| `run_wilcoxon_hlex_vs_wsum.py` | Table 12 | ~2 h |
+| `run_me5.py` | Table 13 (dynamic) | ~30 min |
+| `run_me7_penalty_sensitivity.py` | Table 5 | ~20 min |
+| `run_me8_large_scale.py` | Table 14 | ~2-3 h |
+| `run_me9_epsilon_benchmark.py` | Table 11 (ε-constraint) | ~30-60 min |
+| `run_me10_grubhub_benchmark.py` | Table 15 (Grubhub) | ~30-60 min |
 
-The CPU times above are wall-clock on a single core of an Intel
-Core i7 with 16 GB RAM. Gurobi MILP times depend strongly on
-licence tier and core count.
+Each script writes its raw output to stdout; pipe it to a file
+(`> me9_results.txt 2>&1`) for archival.
 
-## Reproducibility Notes
 
-1. **All experiments use a fixed random seed for instance
-   generation** (`seed=42` for Wilcoxon, scenario ablation; per-seed
-   loops where noted). ALNS outputs are deterministic given a fixed
-   seed and a fixed package version.
+## Using the Grubhub Real-Instance Loader
 
-2. **MILP solutions are not strictly bit-for-bit reproducible**
-   across re-runs when Gurobi returns a feasible-but-not-optimal
-   solution within the per-stage time budget (Stage 3 of the
-   hybrid lex on `D_3`–`D_4`, weighted-sum on `D_3`–`D_4`). See the
-   paragraph "A note on MILP solution reproducibility" in Section
-   5.2 of the paper for details. The qualitative comparisons we
-   draw are robust to this variation.
+To run `run_me10_grubhub_benchmark.py` you first need a local clone of the
+Grubhub MDRP library:
 
-3. **`smoke_test_optimized.py`** is an optional script that
-   re-verifies the ALNS code against a small `D_2` canary case
-   and the `D_6`/`D_7` configurations used in `run_me8_large_scale.py`.
-   It is useful as a fast sanity check after dependency upgrades.
-
-4. **The synthetic instance generator** (`ms_mdrp_tp/instance.py`)
-   uses uniform-random coordinates and tier-balanced sampling. The
-   public Grubhub MDRP instance library was not used in this paper;
-   that comparison is left to future work.
-
-## Key Implementation Choices
-
-- **Lex-aware acceptance criterion** (in `alns_lex.py`): the
-  `lex_accept` function rejects worsenings at Levels 1 and 2
-  unconditionally and applies a classical Metropolis test only at
-  Level 3.
-- **Three-stage MILP** (in `milp_lex.py`): each stage's optimal
-  value is fixed as an upper-bound constraint for the next stage.
-- **Standard ALNS operator pool**: D1 Random Removal, D2 Worst-Delay
-  Removal, D4 Shaw Related Removal, D5 Courier Overload Removal,
-  R1 Greedy Insertion, R3 Regret-k Insertion. Tier-aware operators
-  D3 and R2 were experimented with but did not improve performance
-  in the hybrid lex framework (Section 5.4 of the paper).
-- **Rolling-horizon trigger** (in `alns_lex.py`): re-optimisation
-  fires when either a new Express order arrives or W minutes have
-  elapsed since the last epoch.
-
-## Citation
-
-If you use this code or these results in academic work, please
-cite:
-
-```bibtex
-@unpublished{[LastName]2026MSMDRPTP,
-  author = {[LastName], Mert},
-  title  = {Multi-Stakeholder Meal Delivery Routing with Tiered
-            Priority: A Hybrid Lexicographic Formulation and
-            Lex-Aware ALNS},
-  year   = {2026},
-  note   = {Manuscript submitted to [Journal Name]},
-}
+```
+cd ..
+git clone https://github.com/grubhub/mdrplib.git
 ```
 
-## Contact
+The loader (`ms_mdrp_tp/instance_grubhub.py`) reads the four columnar text
+files of each Grubhub instance (`instance_parameters.txt`, `restaurants.txt`,
+`orders.txt`, `couriers.txt`) and converts them into the `Instance` object
+used by the rest of the package. The Grubhub library does not carry tier
+information; the loader overlays a synthetic tier mix with a fixed seed, as
+discussed in Section 5.9 of the paper.
 
-For questions or bug reports, please open an issue or email
-[email address].
+To inspect a Grubhub folder before loading:
+
+```
+python diagnose_grubhub.py
+```
+
+
+## ε-Constraint Baseline
+
+The classical ε-constraint MILP (`milp_epsilon.py`) treats the tier delays as
+constraints and minimises the Level-3 operational scalar:
+
+```
+min   L3  =  -beta*Z2 + gamma*Z3 + delta*Z1n
+s.t.  Z1e <= eps_e
+      Z1p <= eps_p
+      (all C1-C12 structural constraints)
+```
+
+The hybrid lex solution is the special case `eps_e = eps_p = 0`. Sweeping
+`(eps_e, eps_p)` traces the Pareto frontier; see `run_me9_epsilon_benchmark.py`.
+
 
 ## Licence
 
-MIT License. See `LICENSE` file for details.
+MIT License.
+
+
+## Citation
+
+```
+@article{Demircioglu2026MSMDRPTP,
+  title   = {Multi-Stakeholder Meal Delivery Routing with Tiered Priority:
+             A Hybrid Lexicographic Formulation and Lex-Aware ALNS},
+  author  = {Demircio\u{g}lu, Mert},
+  journal = {(under review)},
+  year    = {2026},
+}
+```
+
+
+## Contact
+
+Mert Demircioğlu — `mertdemircioglu0@gmail.com` (placeholder; update with your actual contact)
