@@ -58,8 +58,15 @@ ms_mdrp_tp/                       core package
 ├── benchmarks.py                 B1 greedy / B3 priority-only baselines
 ├── metrics.py                    Z1e, Z1p, Z1n, Z2, Z3, L3 computations
 └── operators/
-    ├── destroy.py                D1-D5 destroy operators
-    └── repair.py                 R1-R3 repair operators
+    ├── destroy.py                destroy operators (see mapping below)
+    ├── repair.py                 repair operators (weighted-sum baseline)
+    └── repair_lex.py             lex-aware repair operators
+
+NOTE — operator identifiers: the code labels differ from the paper.
+Code D1, D2, D4, D5 / R1, R3 = paper D1 (random), D2 (worst-delay),
+D3 (Shaw/related), D4 (courier-overload) / R1 (greedy), R2 (regret-k).
+Code D3 and code R2 are experimental slack-aware operators, disabled
+by default and unused in all paper experiments.
 
 Reproducibility scripts (top-level):
 run_paper_main_v2.py              Table 6  — main HLex vs WSum comparison

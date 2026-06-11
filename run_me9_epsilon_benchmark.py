@@ -31,7 +31,7 @@ import os, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from ms_mdrp_tp.instance import generate_instance, SCENARIOS
-from ms_mdrp_tp.milp_lex import solve_lex_milp
+from ms_mdrp_tp.milp_lex import solve_hybrid_lex_milp
 from ms_mdrp_tp.milp_epsilon import solve_epsilon_milp
 from ms_mdrp_tp.objective_lex import compute_lex_objective
 
@@ -84,8 +84,9 @@ def main():
         print(f"\n  [HYBRID LEX] solving full lexicographic MILP ...",
               flush=True)
         t0 = time.time()
-        sol_lex, info_lex = solve_lex_milp(
+        sol_lex, info_lex = solve_hybrid_lex_milp(
             inst, eps_e=0.0, eps_p=0.0,
+            beta=BETA, gamma=GAMMA, delta=DELTA,
             time_limit_per_stage=TIME_LIMIT, verbose=False,
         )
         t_lex = time.time() - t0
